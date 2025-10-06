@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kai_Assistant</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU" crossorigin="anonymous">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@vitalets/google-translate-api"></script>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css')}}"/>
+</head>
+
+
+<body>  
+    <div class="container-fluid h-100">
+        <div class="row justify-content-center h-100">      
+            <div class="col-md-8 col-xl-6 chat">
+                <div class="card">
+                    <div class="card-header msg_head">
+                        <div class="d-flex bd-highlight">
+                            <div class="img_cont">
+                                <img src="https://i.ibb.co/HFqxmbR/512x512-logo-iron-man-logo-png-iron-man-wallpaper-9.png" class="rounded-circle user_img">
+                                <span class="online_icon"></span>
+                            </div>
+                            <div class="user_info">
+                                <span>KAI</span>
+                                <p>What do want to talk about </p>
+                                <button id="muteButton" class="mute_button"><i class="fas fa-volume-up"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="messageFormeight" class="card-body msg_card_body">
+                    </div>
+                    <div class="card-footer">
+                        <form id="messageArea" class="input-group">
+                            <!-- Text input field for typing messages -->
+                            <input type="text" id="text" name="msg" placeholder="Type your message..." autocomplete="off" class="form-control type_msg" required/>
+                           
+                            <div class="input-group-append">
+                                <!-- Voice Record Button -->
+                                <button type="button" id="voiceRecord" class="input-group-text voice_record_btn"><i class="fas fa-microphone"></i></button>
+                               
+                                <!-- Submit Button -->
+                                <button type="submit" id="send" class="input-group-text send_btn"><i class="fas fa-location-arrow"></i></button>
+                               
+                                <!-- Restart Button -->
+                                <button type="button" id="restart" class="input-group-text restart_btn"><i class="fas fa-sync-alt"></i></button>
+
+
+                            </div>
+                        </form>
+                       
+                        <script>
+                            document.getElementById("voiceRecord").addEventListener("mousedown", startRecording);
+                            document.getElementById("voiceRecord").addEventListener("mouseup", stopRecording);
+                           
+                            let recognition = null;
+                            let recognizing = false;
+                       
+                            function startRecording() {
+                                recognition = new window.webkitSpeechRecognition();
+                                recognition.onresult = function(event) {
+                                    const text = event.results[0][0].transcript;
+                                    document.getElementById("text").value = text;
+                                };
+                                recognition.start();
+                                recognizing = true;
+                            }
+                       
+                            function stopRecording() {
+                                if (recognizing) {
+                                    recognition.stop();
+                                    recognizing = false;
+                                }
+                            }
+                        </script>
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        $(document).ready(function() {
+            $("#messageArea").on("submit", function(event) {
+                const date = new Date();
+                const hour = date.getHours();
+                const minute = date.getMinutes();
+                const str_time = hour+":"+minute;
+                var rawText = $("#text").val();
+
+
+                var userHtml = '<div class="d-flex justify-content-end mb-4"><div class="msg_cotainer_send">' + rawText + '<span class="msg_time_send">'+ str_time + '</span></div><div class="img_cont_msg"><img src="https://i.ibb.co/d5b84Xw/Untitled-design.png" class="rounded-circle user_img_msg"></div></div>';
+
+
+                $("#text").val("");
+                $("#messageFormeight").append(userHtml);
+
+
+                $.ajax({
+                    data: {
+                        msg: rawText,    
+                    },
+                    type: "POST",
+                    url: "/get",
+                }).done(function(data) {
+                    var botResponse = data;
+                    var botHtml = '<div class="d-flex justify-content-start mb-4"><div class="img_cont_msg"><img src="https://i.ibb.co/HFqxmbR/512x512-logo-iron-man-logo-png-iron-man-wallpaper-9.png" class="rounded-circle user_img_msg"></div><div class="msg_cotainer">' + botResponse + '<span class="msg_time">' + str_time + '</span></div></div>';
+
+
+                    // Check if the bot's response contains a YouTube link
+                    if (isYouTubeLink(botResponse)) {
+                        var videoId = extractYouTubeVideoId(botResponse);
+                        var embeddedVideoHtml = '<div class="embedded-video-container"><iframe width="560" height="315" src="https://www.youtube.com/embed/' + videoId + '" frameborder="0" allowfullscreen></iframe></div>';
+                        $("#messageFormeight").append(embeddedVideoHtml);
+                    } else {
+                        $("#messageFormeight").append($.parseHTML(botHtml));
+                    }
+
+
+                    // Use Web Speech API to speak the bot's response
+                    speak(botResponse);
+                });
+                event.preventDefault();
+            });
+        });
+
+
+        // Function to speak the text
+        function speak(text) {
+            if (!isMuted) {
+                var utterance = new SpeechSynthesisUtterance(text);
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+
+        // Function to check if a string is a YouTube link
+        function isYouTubeLink(text) {
+            return text.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        }
+
+
+        // Function to extract video ID from a YouTube link
+        function extractYouTubeVideoId(text) {
+            var match = text.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+
+        // Variables to keep track of speech synthesis and mute status
+        let utterance = null;
+        let isMuted = false;
+
+
+        // Function to toggle mute/unmute
+        function toggleMute() {
+            isMuted = !isMuted;
+            const muteButtonIcon = document.getElementById('muteButton').querySelector('i');
+
+
+            // Change icon based on mute status
+            if (isMuted) {
+                // Mute
+                muteButtonIcon.classList.remove('fa-volume-up');
+                muteButtonIcon.classList.add('fa-volume-off');
+                // Pause the current utterance if there's any
+                if (utterance) {
+                    window.speechSynthesis.pause();
+                }
+            } else {
+                // Unmute
+                muteButtonIcon.classList.remove('fa-volume-off');
+                muteButtonIcon.classList.add('fa-volume-up');
+                // Resume the current utterance if there's any
+                if (utterance) {
+                    window.speechSynthesis.resume();
+                }
+            }
+        }
+
+
+        // Event listener for mute button click
+        document.getElementById('muteButton').addEventListener('click', toggleMute);
+
+
+        // Function to handle restart button click
+        document.getElementById('restart').addEventListener('click', function() {
+            // Send a request to the restart route
+            fetch('/restart')
+            .then(response => {
+                // If the request was successful, reload the page
+                if (response.ok) {
+                    location.reload();
+                }
+            })
+            .catch(error => console.error('Error restarting:', error));
+        });
+    </script>
+
+
+</body>
+</html>
+
+
+

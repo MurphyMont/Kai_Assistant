@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splash Screen</title>
+    <!-- Include your custom CSS here -->
+    <style>
+        /* Your custom CSS styles */
+        body {
+            overflow: hidden;
+            margin: 0; /* Remove default margin */
+            padding: 0; /* Remove default padding */
+        }
+        .splashScreen {
+            width: 100%;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: rgb(0, 51, 25); /* Fallback color */
+            background: -webkit-linear-gradient(to right, rgb(0, 51, 25), rgb(0, 102, 51)); /* For Safari 5.1 to 6.0 */
+            background: linear-gradient(to right, rgb(0, 51, 25), rgb(0, 102, 51)); /* Standard syntax */
+            border-bottom: 5px solid #333;
+            overflow: hidden;
+            text-align: center;
+        }
+        .loadingContainer {
+            width: 100%;
+            position: absolute;
+            top: 70%; /* Adjusted top position */
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            overflow: hidden;
+        }
+        .loadingBarContainer {
+            width: 400px; /* Increased width */
+            background: #eee;
+            height: 30px; /* Increased height */
+            display: block;
+            margin: 40px auto 20px; /* Adjusted margin */
+            overflow: hidden;
+            border-radius: 15px; /* Increased border-radius */
+            position: relative;
+        }
+        .loadingbar {
+            width: 0;
+            height: 100%;
+            background: #000;
+            position: relative;
+            transition: width 10s ease-in-out; /* Adjusted transition duration */
+            border-radius: 15px; /* Increased border-radius */
+        }
+        /* Adjust image size */
+        .splashImage {
+            max-width: 100%; /* Maximum width of the image */
+            max-height: 300px; /* Maximum height of the image */
+            margin: 10px 0; /* Add margin for spacing */
+        }
+        /* Techno Crasher text styles */
+        .technoCrasher {
+            color: white; /* White color */
+            font-size: 40px; /* Increased font size */
+        }
+        .loadingCircle {
+            width: 75px;
+            height: 75px;
+            margin: 20px auto 0; /* Adjusted margin */
+            background: #fff;
+            display: block;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+        .circleOuter {
+            width: 60px;
+            height: 60px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+        .circleLoader {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(to bottom, rgba(0,0,0,1) 0%,rgba(125,185,232,0) 100%);
+            position: absolute;
+            right: 50%;
+            bottom: 50%;
+            transform-origin: bottom right;
+            z-index: 1;
+            animation: rotateLoader 1.5s linear infinite;
+        }
+        @keyframes rotateLoader {
+            from {transform: rotate(0deg);}
+            to {transform: rotate(360deg);}
+        }
+    </style>
+</head>
+<body>
+    <!-- Your splash screen content goes here -->
+    <div class="splashScreen">
+        <h1 class="technoCrasher">Kai Assistant</h1>
+        <!-- Add the image here with class "splashImage" -->
+        <a href="https://ibb.co/Pmx2cB8"><img src="https://i.ibb.co/2nqzvXB/tiger.png" alt="tiger" border="0" class="splashImage"></a>
+        <div class="loadingContainer">
+            <div class="loadingBarContainer">
+                <div class="loadingbar"></div>
+            </div>
+            <div class="loadingCircle">
+                <div class="circleOuter"></div>
+                <div class="circleLoader"></div>
+            </div>
+        </div>
+    </div>
+    <!-- Add any necessary JavaScript for the loading bar animation -->
+    <script>
+        // JavaScript for loading bar animation
+        setTimeout(function() {
+            document.querySelector('.loadingbar').style.width = '100%';
+        }, 500); // Adjust timing as needed
+
+        setTimeout(function() {
+            window.location.href = "{{ url_for('index') }}"; // Redirect to main application route
+        }, 10000); // 10000 milliseconds = 10 seconds
+    </script>
+</body>
+</html>
